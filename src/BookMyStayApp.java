@@ -6,99 +6,102 @@ public class BookMyStayApp {
 
         // Initialize core booking system
         RoomInventory inventory = new RoomInventory();
-        inventory.registerRoomType("Single Room", 3);
-        inventory.registerRoomType("Double Room", 2);
+        inventory.registerRoomType("Single Room", 2);
+        inventory.registerRoomType("Double Room", 1);
 
         BookingQueue bookingQueue = new BookingQueue();
         bookingQueue.submitRequest(new Reservation("Alice", "Single Room"));
         bookingQueue.submitRequest(new Reservation("Bob", "Double Room"));
+        bookingQueue.submitRequest(new Reservation("Charlie", "Single Room"));
 
         BookingService bookingService = new BookingService(inventory);
 
-        // Process reservations
-        List<Reservation> confirmedReservations = new ArrayList<>();
+        // Initialize booking history
+        BookingHistory bookingHistory = new BookingHistory();
+
+        // Process booking requests
         while (bookingQueue.pendingRequests() > 0) {
             Reservation reservation = bookingQueue.pollNextRequest();
             bookingService.confirmBooking(reservation);
-            confirmedReservations.add(reservation);
-        }
-
-        // Initialize add-on service manager
-        AddOnServiceManager serviceManager = new AddOnServiceManager();
-
-        // Guest selects optional services
-        serviceManager.addService(confirmedReservations.get(0).getRoomId(), new Service("Breakfast", 20));
-        serviceManager.addService(confirmedReservations.get(0).getRoomId(), new Service("Spa", 50));
-        serviceManager.addService(confirmedReservations.get(1).getRoomId(), new Service("Airport Pickup", 30));
-
-        // Display reservations with add-on services
-        System.out.println("\nReservations with Add-On Services:");
-        for (Reservation reservation : confirmedReservations) {
-            System.out.println("Reservation: " + reservation.getGuestName() + " | Room: " +
-                    reservation.getRoomType() + " | Room ID: " + reservation.getRoomId());
-
-            List<Service> services = serviceManager.getServicesForReservation(reservation.getRoomId());
-            if (services != null && !services.isEmpty()) {
-                System.out.println("  Selected Services:");
-                double totalAddOnCost = 0;
-                for (Service service : services) {
-                    System.out.println("    - " + service.getName() + " ($" + service.getCost() + ")");
-                    totalAddOnCost += service.getCost();
-                }
-                System.out.println("  Total Add-On Cost: $" + totalAddOnCost);
-            } else {
-                System.out.println("  No add-on services selected.");
+            // Add to booking history only if confirmed
+            if (reservation.getRoomId() != null) {
+                bookingHistory.recordReservation(reservation);
             }
-            System.out.println();
         }
 
-        System.out.println("Program finished.");
+        // Initialize reporting service
+        BookingReportService reportService = new BookingReportService(bookingHistory);
+
+        // Admin requests report
+        System.out.println("\n=== Booking History Report ===");
+        reportService.printAllReservations();
+        reportService.printSummaryByRoomType();
+
+        System.out.println("\nProgram finished.");
     }
 }
 
 /**
- * Add-On Service class
+ * BookingHistory stores confirmed reservations in insertion order
  */
-class Service {
+class BookingHistory {
 
-    private String name;
-    private double cost;
+    private List<Reservation> confirmedReservations;
 
-    public Service(String name, double cost) {
-        this.name = name;
-        this.cost = cost;
+    public BookingHistory() {
+        confirmedReservations = new ArrayList<>();
     }
 
-    public String getName() { return name; }
-    public double getCost() { return cost; }
+    /**
+     * Record a confirmed reservation
+     */
+    public void recordReservation(Reservation reservation) {
+        confirmedReservations.add(reservation);
+    }
+
+    /**
+     * Retrieve all confirmed reservations
+     */
+    public List<Reservation> getAllReservations() {
+        return Collections.unmodifiableList(confirmedReservations);
+    }
 }
 
 /**
- * Manages add-on services per reservation
+ * BookingReportService generates summaries and reports from booking history
  */
-class AddOnServiceManager {
+class BookingReportService {
 
-    private Map<String, List<Service>> reservationServicesMap;
+    private BookingHistory history;
 
-    public AddOnServiceManager() {
-        reservationServicesMap = new HashMap<>();
+    public BookingReportService(BookingHistory history) {
+        this.history = history;
     }
 
     /**
-     * Adds a service to a reservation
+     * Print all reservations in chronological order
      */
-    public void addService(String reservationId, Service service) {
-        reservationServicesMap
-                .computeIfAbsent(reservationId, k -> new ArrayList<>())
-                .add(service);
-        System.out.println("Added service '" + service.getName() + "' to reservation ID " + reservationId);
+    public void printAllReservations() {
+        List<Reservation> reservations = history.getAllReservations();
+        for (Reservation res : reservations) {
+            System.out.println("Guest: " + res.getGuestName() +
+                    " | Room Type: " + res.getRoomType() +
+                    " | Room ID: " + res.getRoomId());
+        }
     }
 
     /**
-     * Retrieves services for a reservation
+     * Print summary of bookings grouped by room type
      */
-    public List<Service> getServicesForReservation(String reservationId) {
-        return reservationServicesMap.getOrDefault(reservationId, Collections.emptyList());
+    public void printSummaryByRoomType() {
+        Map<String, Integer> summary = new HashMap<>();
+        for (Reservation res : history.getAllReservations()) {
+            summary.put(res.getRoomType(), summary.getOrDefault(res.getRoomType(), 0) + 1);
+        }
+        System.out.println("\nBooking Summary by Room Type:");
+        for (Map.Entry<String, Integer> entry : summary.entrySet()) {
+            System.out.println(entry.getKey() + ": " + entry.getValue() + " booking(s)");
+        }
     }
 }
 
@@ -154,7 +157,7 @@ class BookingService {
 
     public BookingService(RoomInventory inventory) {
         this.inventory = inventory;
-        this.allocatedRooms = new HashMap<>();
+        allocatedRooms = new HashMap<>();
     }
 
     public void confirmBooking(Reservation reservation) {
@@ -186,7 +189,7 @@ class BookingService {
 }
 
 /**
- * Reservation class now includes roomId for allocation tracking
+ * Reservation class includes roomId for allocation tracking
  */
 class Reservation {
 
