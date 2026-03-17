@@ -6,80 +6,60 @@ public class PalindromeCheckerApp {
 
     public static void main(String[] args) {
 
-        String word = "madam";
+        String word = "madam".repeat(100000); // Large string for timing
 
-        // Choose strategy dynamically
-        PalindromeStrategy strategy;
+        // Stack strategy timing
+        long startStack = System.nanoTime();
+        boolean resultStack = checkPalindromeStack(word);
+        long endStack = System.nanoTime();
+        long timeStack = endStack - startStack;
 
-        // Example: Using Stack strategy
-        strategy = new StackStrategy();
+        // Deque strategy timing
+        long startDeque = System.nanoTime();
+        boolean resultDeque = checkPalindromeDeque(word);
+        long endDeque = System.nanoTime();
+        long timeDeque = endDeque - startDeque;
 
-        boolean result1 = strategy.checkPalindrome(word);
-        System.out.println("Using StackStrategy: " + result1);
+        // Two-pointer char[] strategy timing
+        long startTwoPointer = System.nanoTime();
+        boolean resultTwoPointer = checkPalindromeTwoPointer(word);
+        long endTwoPointer = System.nanoTime();
+        long timeTwoPointer = endTwoPointer - startTwoPointer;
 
-        // Example: Using Deque strategy
-        strategy = new DequeStrategy();
-
-        boolean result2 = strategy.checkPalindrome(word);
-        System.out.println("Using DequeStrategy: " + result2);
+        // Display results
+        System.out.println("Palindrome results:");
+        System.out.println("Stack: " + resultStack + " | Time: " + timeStack + " ns");
+        System.out.println("Deque: " + resultDeque + " | Time: " + timeDeque + " ns");
+        System.out.println("Two-pointer: " + resultTwoPointer + " | Time: " + timeTwoPointer + " ns");
     }
-}
 
-/**
- * Strategy interface for palindrome checking
- */
-interface PalindromeStrategy {
-    boolean checkPalindrome(String word);
-}
-
-/**
- * Stack-based palindrome checking strategy
- */
-class StackStrategy implements PalindromeStrategy {
-
-    @Override
-    public boolean checkPalindrome(String word) {
-
+    // Stack-based palindrome check
+    private static boolean checkPalindromeStack(String word) {
         Stack<Character> stack = new Stack<>();
-
-        // Push characters into stack
-        for (int i = 0; i < word.length(); i++) {
-            stack.push(word.charAt(i));
+        for (char c : word.toCharArray()) stack.push(c);
+        for (char c : word.toCharArray()) {
+            if (c != stack.pop()) return false;
         }
-
-        // Pop and compare
-        for (int i = 0; i < word.length(); i++) {
-            if (word.charAt(i) != stack.pop()) {
-                return false;
-            }
-        }
-
         return true;
     }
-}
 
-/**
- * Deque-based palindrome checking strategy
- */
-class DequeStrategy implements PalindromeStrategy {
-
-    @Override
-    public boolean checkPalindrome(String word) {
-
+    // Deque-based palindrome check
+    private static boolean checkPalindromeDeque(String word) {
         Deque<Character> deque = new ArrayDeque<>();
-
-        // Add characters to deque
-        for (int i = 0; i < word.length(); i++) {
-            deque.addLast(word.charAt(i));
-        }
-
-        // Compare front and rear
+        for (char c : word.toCharArray()) deque.addLast(c);
         while (deque.size() > 1) {
-            if (deque.removeFirst() != deque.removeLast()) {
-                return false;
-            }
+            if (deque.removeFirst() != deque.removeLast()) return false;
         }
+        return true;
+    }
 
+    // Two-pointer char[] palindrome check
+    private static boolean checkPalindromeTwoPointer(String word) {
+        char[] chars = word.toCharArray();
+        int start = 0, end = chars.length - 1;
+        while (start < end) {
+            if (chars[start++] != chars[end--]) return false;
+        }
         return true;
     }
 }
