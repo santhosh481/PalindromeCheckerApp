@@ -1,71 +1,26 @@
-// Node class for linked list
-static class Node {
-    char data;
-    Node next;
+public static boolean isPalindrome(String str, int start, int end) {
 
-    Node(char data) {
-        this.data = data;
-        this.next = null;
-    }
-}
-
-// Method to check palindrome
-public static boolean isPalindrome(Node head) {
-
-    if (head == null || head.next == null) {
+    // Base condition
+    if (start >= end) {
         return true;
     }
 
-    Node slow = head;
-    Node fast = head;
-
-    // Find middle using fast & slow pointers
-    while (fast != null && fast.next != null) {
-        slow = slow.next;
-        fast = fast.next.next;
+    // Compare characters
+    if (str.charAt(start) != str.charAt(end)) {
+        return false;
     }
 
-    // Reverse second half
-    Node prev = null;
-    Node current = slow;
-
-    while (current != null) {
-        Node next = current.next;
-        current.next = prev;
-        prev = current;
-        current = next;
-    }
-
-    // Compare halves
-    Node firstHalf = head;
-    Node secondHalf = prev;
-
-    while (secondHalf != null) {
-        if (firstHalf.data != secondHalf.data) {
-            return false;
-        }
-        firstHalf = firstHalf.next;
-        secondHalf = secondHalf.next;
-    }
-
-    return true;
+    // Recursive call
+    return isPalindrome(str, start + 1, end - 1);
 }
 
 public static void main(String[] args) {
 
+    // Hardcoded string
     String word = "madam";
 
-    // Convert string to linked list
-    Node head = new Node(word.charAt(0));
-    Node current = head;
-
-    for (int i = 1; i < word.length(); i++) {
-        current.next = new Node(word.charAt(i));
-        current = current.next;
-    }
-
-    // Check palindrome
-    boolean result = isPalindrome(head);
+    // Call recursive method
+    boolean result = isPalindrome(word, 0, word.length() - 1);
 
     System.out.println("Word: " + word);
 
