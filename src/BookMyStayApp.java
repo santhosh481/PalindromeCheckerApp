@@ -1,5 +1,4 @@
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 public class BookMyStayApp {
 
@@ -7,33 +6,63 @@ public class BookMyStayApp {
 
         // Initialize inventory
         RoomInventory inventory = new RoomInventory();
-
-        // Register room types with initial availability
         inventory.registerRoomType("Single Room", 5);
-        inventory.registerRoomType("Double Room", 3);
+        inventory.registerRoomType("Double Room", 0); // No availability
         inventory.registerRoomType("Suite Room", 2);
 
-        // Display current inventory
-        System.out.println("Current Inventory:");
-        inventory.displayInventory();
+        // Initialize room objects
+        Room singleRoom = new SingleRoom(1, 1, 50, 100);
+        Room doubleRoom = new DoubleRoom(2, 2, 70, 180);
+        Room suiteRoom = new SuiteRoom(3, 3, 120, 300);
 
-        // Update availability
-        System.out.println("\nBooking 1 Double Room...");
-        inventory.bookRoom("Double Room");
+        // Map room type name to room object
+        Map<String, Room> roomMap = new HashMap<>();
+        roomMap.put("Single Room", singleRoom);
+        roomMap.put("Double Room", doubleRoom);
+        roomMap.put("Suite Room", suiteRoom);
 
-        System.out.println("Booking 1 Suite Room...");
-        inventory.bookRoom("Suite Room");
-
-        // Display updated inventory
-        System.out.println("\nUpdated Inventory:");
-        inventory.displayInventory();
+        // Perform guest search
+        SearchService searchService = new SearchService(inventory, roomMap);
+        searchService.displayAvailableRooms();
 
         System.out.println("\nProgram finished.");
     }
 }
 
 /**
- * Class to manage centralized room availability
+ * SearchService handles read-only room searches for guests
+ */
+class SearchService {
+
+    private RoomInventory inventory;
+    private Map<String, Room> roomMap;
+
+    public SearchService(RoomInventory inventory, Map<String, Room> roomMap) {
+        this.inventory = inventory;
+        this.roomMap = roomMap;
+    }
+
+    /**
+     * Displays rooms with availability > 0 along with details
+     */
+    public void displayAvailableRooms() {
+        System.out.println("Available Rooms:");
+
+        for (Map.Entry<String, Room> entry : roomMap.entrySet()) {
+            String roomType = entry.getKey();
+            int available = inventory.getAvailability(roomType);
+
+            if (available > 0) {
+                Room room = entry.getValue();
+                room.displayDetails();
+                System.out.println("Available: " + available + " rooms\n");
+            }
+        }
+    }
+}
+
+/**
+ * RoomInventory class (centralized state holder)
  */
 class RoomInventory {
 
@@ -43,40 +72,77 @@ class RoomInventory {
         availabilityMap = new HashMap<>();
     }
 
-    /**
-     * Registers a new room type with initial availability
-     */
     public void registerRoomType(String roomType, int availableCount) {
         availabilityMap.put(roomType, availableCount);
     }
 
-    /**
-     * Retrieves current availability for a given room type
-     */
     public int getAvailability(String roomType) {
         return availabilityMap.getOrDefault(roomType, 0);
     }
 
-    /**
-     * Books a room if available; decreases availability by 1
-     */
-    public boolean bookRoom(String roomType) {
-        int available = getAvailability(roomType);
-        if (available > 0) {
-            availabilityMap.put(roomType, available - 1);
-            return true;
-        } else {
-            System.out.println("No " + roomType + " available to book!");
-            return false;
-        }
+    // Booking methods omitted to maintain read-only search focus
+}
+
+/**
+ * Abstract Room class
+ */
+abstract class Room {
+
+    private int roomNumber;
+    private int numberOfBeds;
+    private int sizeInSqFt;
+    private double pricePerNight;
+
+    public Room(int roomNumber, int numberOfBeds, int sizeInSqFt, double pricePerNight) {
+        this.roomNumber = roomNumber;
+        this.numberOfBeds = numberOfBeds;
+        this.sizeInSqFt = sizeInSqFt;
+        this.pricePerNight = pricePerNight;
     }
 
-    /**
-     * Displays the current inventory of all room types
-     */
-    public void displayInventory() {
-        for (Map.Entry<String, Integer> entry : availabilityMap.entrySet()) {
-            System.out.println(entry.getKey() + ": " + entry.getValue() + " rooms available");
-        }
+    public int getRoomNumber() { return roomNumber; }
+    public int getNumberOfBeds() { return numberOfBeds; }
+    public int getSizeInSqFt() { return sizeInSqFt; }
+    public double getPricePerNight() { return pricePerNight; }
+
+    public abstract void displayDetails();
+}
+
+/**
+ * Concrete Room Types
+ */
+class SingleRoom extends Room {
+    public SingleRoom(int roomNumber, int beds, int size, double price) { super(roomNumber, beds, size, price); }
+    @Override
+    public void displayDetails() {
+        System.out.println("Room Type: Single Room");
+        System.out.println("Room Number: " + getRoomNumber());
+        System.out.println("Beds: " + getNumberOfBeds());
+        System.out.println("Size: " + getSizeInSqFt() + " sq ft");
+        System.out.println("Price per Night: $" + getPricePerNight());
+    }
+}
+
+class DoubleRoom extends Room {
+    public DoubleRoom(int roomNumber, int beds, int size, double price) { super(roomNumber, beds, size, price); }
+    @Override
+    public void displayDetails() {
+        System.out.println("Room Type: Double Room");
+        System.out.println("Room Number: " + getRoomNumber());
+        System.out.println("Beds: " + getNumberOfBeds());
+        System.out.println("Size: " + getSizeInSqFt() + " sq ft");
+        System.out.println("Price per Night: $" + getPricePerNight());
+    }
+}
+
+class SuiteRoom extends Room {
+    public SuiteRoom(int roomNumber, int beds, int size, double price) { super(roomNumber, beds, size, price); }
+    @Override
+    public void displayDetails() {
+        System.out.println("Room Type: Suite Room");
+        System.out.println("Room Number: " + getRoomNumber());
+        System.out.println("Beds: " + getNumberOfBeds());
+        System.out.println("Size: " + getSizeInSqFt() + " sq ft");
+        System.out.println("Price per Night: $" + getPricePerNight());
     }
 }
