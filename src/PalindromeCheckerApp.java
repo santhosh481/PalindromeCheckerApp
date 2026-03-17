@@ -1,61 +1,83 @@
+import java.util.Stack;
+import java.util.Deque;
+import java.util.ArrayDeque;
+
 public class PalindromeCheckerApp {
 
     public static void main(String[] args) {
 
-        // Example word to check
         String word = "madam";
 
-        // Create PalindromeChecker object
-        PalindromeChecker checker = new PalindromeChecker(word);
+        // Choose strategy dynamically
+        PalindromeStrategy strategy;
 
-        // Check palindrome
-        boolean result = checker.checkPalindrome();
+        // Example: Using Stack strategy
+        strategy = new StackStrategy();
 
-        System.out.println("Word: " + word);
+        boolean result1 = strategy.checkPalindrome(word);
+        System.out.println("Using StackStrategy: " + result1);
 
-        if (result) {
-            System.out.println("Result: The string is a palindrome.");
-        } else {
-            System.out.println("Result: The string is NOT a palindrome.");
-        }
+        // Example: Using Deque strategy
+        strategy = new DequeStrategy();
 
-        System.out.println("Program finished.");
+        boolean result2 = strategy.checkPalindrome(word);
+        System.out.println("Using DequeStrategy: " + result2);
     }
 }
 
 /**
- * Class encapsulating palindrome checking logic
+ * Strategy interface for palindrome checking
  */
-class PalindromeChecker {
+interface PalindromeStrategy {
+    boolean checkPalindrome(String word);
+}
 
-    private String word;  // Encapsulated field
+/**
+ * Stack-based palindrome checking strategy
+ */
+class StackStrategy implements PalindromeStrategy {
 
-    // Constructor
-    public PalindromeChecker(String word) {
-        this.word = word;
-    }
+    @Override
+    public boolean checkPalindrome(String word) {
 
-    /**
-     * Checks whether the stored word is a palindrome
-     *
-     * @return true if palindrome, false otherwise
-     */
-    public boolean checkPalindrome() {
+        Stack<Character> stack = new Stack<>();
 
-        // Convert to char array for efficient access
-        char[] chars = word.toCharArray();
+        // Push characters into stack
+        for (int i = 0; i < word.length(); i++) {
+            stack.push(word.charAt(i));
+        }
 
-        int start = 0;
-        int end = chars.length - 1;
-
-        while (start < end) {
-
-            if (chars[start] != chars[end]) {
+        // Pop and compare
+        for (int i = 0; i < word.length(); i++) {
+            if (word.charAt(i) != stack.pop()) {
                 return false;
             }
+        }
 
-            start++;
-            end--;
+        return true;
+    }
+}
+
+/**
+ * Deque-based palindrome checking strategy
+ */
+class DequeStrategy implements PalindromeStrategy {
+
+    @Override
+    public boolean checkPalindrome(String word) {
+
+        Deque<Character> deque = new ArrayDeque<>();
+
+        // Add characters to deque
+        for (int i = 0; i < word.length(); i++) {
+            deque.addLast(word.charAt(i));
+        }
+
+        // Compare front and rear
+        while (deque.size() > 1) {
+            if (deque.removeFirst() != deque.removeLast()) {
+                return false;
+            }
         }
 
         return true;
