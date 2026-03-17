@@ -1,34 +1,75 @@
+// Node class for linked list
+static class Node {
+    char data;
+    Node next;
+
+    Node(char data) {
+        this.data = data;
+        this.next = null;
+    }
+}
+
+// Method to check palindrome
+public static boolean isPalindrome(Node head) {
+
+    if (head == null || head.next == null) {
+        return true;
+    }
+
+    Node slow = head;
+    Node fast = head;
+
+    // Find middle using fast & slow pointers
+    while (fast != null && fast.next != null) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+
+    // Reverse second half
+    Node prev = null;
+    Node current = slow;
+
+    while (current != null) {
+        Node next = current.next;
+        current.next = prev;
+        prev = current;
+        current = next;
+    }
+
+    // Compare halves
+    Node firstHalf = head;
+    Node secondHalf = prev;
+
+    while (secondHalf != null) {
+        if (firstHalf.data != secondHalf.data) {
+            return false;
+        }
+        firstHalf = firstHalf.next;
+        secondHalf = secondHalf.next;
+    }
+
+    return true;
+}
+
 public static void main(String[] args) {
 
-    // Hardcoded string
     String word = "madam";
 
-    // Create Deque
-    Deque<Character> deque = new ArrayDeque<>();
+    // Convert string to linked list
+    Node head = new Node(word.charAt(0));
+    Node current = head;
 
-    // Insert characters into deque
-    for (int i = 0; i < word.length(); i++) {
-        deque.addLast(word.charAt(i));
+    for (int i = 1; i < word.length(); i++) {
+        current.next = new Node(word.charAt(i));
+        current = current.next;
     }
 
-    boolean isPalindrome = true;
+    // Check palindrome
+    boolean result = isPalindrome(head);
 
-    // Compare front and rear characters
-    while (deque.size() > 1) {
-
-        char front = deque.removeFirst();
-        char rear = deque.removeLast();
-
-        if (front != rear) {
-            isPalindrome = false;
-            break;
-        }
-    }
-
-    // Display result
     System.out.println("Word: " + word);
 
-    if (isPalindrome) {
+    if (result) {
         System.out.println("Result: The string is a palindrome.");
     } else {
         System.out.println("Result: The string is NOT a palindrome.");
