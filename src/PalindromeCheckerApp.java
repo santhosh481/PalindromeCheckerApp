@@ -1,37 +1,63 @@
-public static void main(String[] args) {
+public class PalindromeCheckerApp {
 
-    // Original string with spaces and mixed case
-    String text = "Madam In Eden Im Adam";
+    public static void main(String[] args) {
 
-    // Normalize the string
-    String normalized = text.replaceAll("\\s+", "").toLowerCase();
+        // Example word to check
+        String word = "madam";
 
-    boolean isPalindrome = true;
+        // Create PalindromeChecker object
+        PalindromeChecker checker = new PalindromeChecker(word);
 
-    int start = 0;
-    int end = normalized.length() - 1;
+        // Check palindrome
+        boolean result = checker.checkPalindrome();
 
-    // Two-pointer comparison
-    while (start < end) {
+        System.out.println("Word: " + word);
 
-        if (normalized.charAt(start) != normalized.charAt(end)) {
-            isPalindrome = false;
-            break;
+        if (result) {
+            System.out.println("Result: The string is a palindrome.");
+        } else {
+            System.out.println("Result: The string is NOT a palindrome.");
         }
 
-        start++;
-        end--;
+        System.out.println("Program finished.");
+    }
+}
+
+/**
+ * Class encapsulating palindrome checking logic
+ */
+class PalindromeChecker {
+
+    private String word;  // Encapsulated field
+
+    // Constructor
+    public PalindromeChecker(String word) {
+        this.word = word;
     }
 
-    // Display results
-    System.out.println("Original Text  : " + text);
-    System.out.println("Normalized Text: " + normalized);
+    /**
+     * Checks whether the stored word is a palindrome
+     *
+     * @return true if palindrome, false otherwise
+     */
+    public boolean checkPalindrome() {
 
-    if (isPalindrome) {
-        System.out.println("Result: The text is a palindrome.");
-    } else {
-        System.out.println("Result: The text is NOT a palindrome.");
+        // Convert to char array for efficient access
+        char[] chars = word.toCharArray();
+
+        int start = 0;
+        int end = chars.length - 1;
+
+        while (start < end) {
+
+            if (chars[start] != chars[end]) {
+                return false;
+            }
+
+            start++;
+            end--;
+        }
+
+        return true;
     }
-
-    System.out.println("Program finished.");
 }
