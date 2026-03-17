@@ -1,30 +1,38 @@
+
 public static void main(String[] args) {
 
-    // Original string
+    // Hardcoded string
     String word = "madam";
 
-    // Create a stack to store characters
+    // Create Stack and Queue
     Stack<Character> stack = new Stack<>();
+    Queue<Character> queue = new LinkedList<>();
 
-    // Push each character of the string into the stack
+    // Insert characters into both structures
     for (int i = 0; i < word.length(); i++) {
-        stack.push(word.charAt(i));
+        char ch = word.charAt(i);
+        stack.push(ch);      // LIFO
+        queue.add(ch);       // FIFO
     }
 
-    // Variable to store reversed string
-    String reversed = "";
+    boolean isPalindrome = true;
 
-    // Pop characters from the stack
-    while (!stack.isEmpty()) {
-        reversed = reversed + stack.pop();
+    // Compare dequeue (queue) with pop (stack)
+    while (!queue.isEmpty()) {
+
+        char fromQueue = queue.remove(); // FIFO
+        char fromStack = stack.pop();    // LIFO
+
+        if (fromQueue != fromStack) {
+            isPalindrome = false;
+            break;
+        }
     }
 
-    // Display original and reversed strings
-    System.out.println("Original String : " + word);
-    System.out.println("Reversed String : " + reversed);
+    // Display result
+    System.out.println("Word: " + word);
 
-    // Check palindrome
-    if (word.equals(reversed)) {
+    if (isPalindrome) {
         System.out.println("Result: The string is a palindrome.");
     } else {
         System.out.println("Result: The string is NOT a palindrome.");
