@@ -2,7 +2,11 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
+<<<<<<< HEAD
       <module fileurl="file://$PROJECT_DIR$/PalindromeCheckerApp.iml" filepath="$PROJECT_DIR$/PalindromeCheckerApp.iml" />
+=======
+      <module fileurl="file://$PROJECT_DIR$/TrainConsistManagarApp.iml" filepath="$PROJECT_DIR$/TrainConsistManagarApp.iml" />
+>>>>>>> 8880a66 (Base application setup)
     </modules>
   </component>
 </project>
